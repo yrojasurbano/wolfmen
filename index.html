@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Lobos" />
+<meta name="theme-color" content="#0b0e1a" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b0e1a'/%3E%3Ccircle cx='68' cy='30' r='16' fill='%23eaa93f'/%3E%3Ccircle cx='60' cy='26' r='16' fill='%230b0e1a'/%3E%3Cpath d='M20 78 L34 50 L44 64 L52 44 L64 78 Z' fill='%23c1544a' opacity='0.85'/%3E%3C/svg%3E" />
+<title>Panel del Narrador</title>
+<style>
+  :root{
+    --night-950:#0b0e1a;
+    --night-900:#0e1220;
+    --night-800:#161c31;
+    --night-700:#232a45;
+    --night-600:#333c5c;
+    --parchment-100:#f3ecdb;
+    --mist-400:#93a0c2;
+    --mist-600:#5c6690;
+    --lantern-300:#f4c569;
+    --lantern-400:#eaa93f;
+    --lantern-700:#5c4114;
+    --moss-200:#bfe6c8;
+    --moss-400:#6fae7a;
+    --moss-700:#1f3d28;
+    --blood-200:#f0c0ba;
+    --blood-400:#c1544a;
+    --blood-700:#3f1c19;
+    --radius-card:14px;
+    --radius-ctrl:10px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(ellipse 120% 60% at 50% -10%, #1a2038 0%, var(--night-950) 55%) fixed;
+    color: var(--parchment-100);
+    font-family: var(--sans);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+  }
+
+  button, input{ font-family: inherit; color: inherit; }
+  button{ -webkit-appearance:none; appearance:none; border:none; background:none; cursor:pointer; }
+  button:focus-visible, input:focus-visible{ outline: 2px solid var(--lantern-300); outline-offset: 2px; }
+
+  .wrap{
+    max-width: 640px;
+    margin: 0 auto;
+    padding: calc(20px + env(safe-area-inset-top)) 16px 24px;
+  }
+
+  header.app-header{
+    text-align:center;
+    padding: 8px 0 22px;
+  }
+  header.app-header .moon{
+    font-size: 34px;
+    line-height:1;
+    filter: drop-shadow(0 0 14px rgba(234,169,63,0.45));
+  }
+  header.app-header h1{
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: 0.3px;
+    margin: 8px 0 2px;
+    text-wrap: balance;
+  }
+  header.app-header p{
+    margin:0;
+    color: var(--mist-400);
+    font-size: 13px;
+    letter-spacing: 0.4px;
+  }
+
+  /* ---------- Setup screen ---------- */
+  .panel{
+    background: var(--night-800);
+    border: 1px solid var(--night-700);
+    border-radius: var(--radius-card);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .panel h2{
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .panel .hint{
+    color: var(--mist-400);
+    font-size: 12.5px;
+    margin: 0 0 14px;
+  }
+
+  .players-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap: 18px;
+  }
+  .stepper-btn{
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: var(--night-600);
+    border: 1px solid var(--night-700);
+    color: var(--parchment-100);
+    font-size: 20px;
+    display:flex; align-items:center; justify-content:center;
+    transition: background .15s, transform .08s;
+  }
+  .stepper-btn:active{ transform: scale(0.92); background: var(--night-700); }
+  .players-count{
+    font-family: var(--serif);
+    font-size: 40px;
+    min-width: 64px;
+    text-align:center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .role-grid{ display:flex; flex-direction:column; gap:10px; }
+  .role-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 12px;
+    border-radius: var(--radius-ctrl);
+    background: var(--night-900);
+    border:1px solid var(--night-700);
+  }
+  .role-row.active{ border-color: var(--lantern-700); background: linear-gradient(180deg, rgba(234,169,63,0.07), rgba(234,169,63,0.02)); }
+  .role-row .icon{ font-size: 24px; width:30px; text-align:center; flex-shrink:0; }
+  .role-row .meta{ flex:1; min-width:0; }
+  .role-row .meta .name{ font-weight:600; font-size:15px; }
+  .role-row .meta .desc{ color: var(--mist-400); font-size:11.5px; margin-top:1px; }
+  .mini-stepper{ display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .mini-btn{
+    width:32px; height:32px; border-radius:8px;
+    background: var(--night-600); border:1px solid var(--night-700);
+    font-size:16px; display:flex; align-items:center; justify-content:center;
+  }
+  .mini-btn:active{ transform: scale(0.9); }
+  .mini-count{ min-width:20px; text-align:center; font-variant-numeric: tabular-nums; font-size:15px; }
+
+  .tally{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 4px 4px;
+    font-size: 13.5px;
+  }
+  .tally .fill-btn{
+    color: var(--lantern-300);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .tally .status.ok{ color: var(--moss-400); }
+  .tally .status.under{ color: var(--lantern-300); }
+  .tally .status.over{ color: var(--blood-400); }
+
+  .primary-btn{
+    width:100%;
+    padding: 15px;
+    border-radius: var(--radius-ctrl);
+    background: var(--lantern-400);
+    color: #241704;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:0.2px;
+    margin-top: 6px;
+    transition: opacity .15s, transform .08s;
+  }
+  .primary-btn:active{ transform: scale(0.985); }
+  .primary-btn:disabled{ opacity:0.35; }
+
+  /* ---------- Game screen ---------- */
+  .game-header{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .game-header .title{ font-family: var(--serif); font-size:19px; }
+  .game-header .title .sub{ display:block; color:var(--mist-400); font-family:var(--sans); font-size:11.5px; margin-top:2px; }
+  .icon-btn{
+    display:flex; align-items:center; gap:6px;
+    padding: 9px 12px;
+    border-radius: var(--radius-ctrl);
+    background: var(--night-800);
+    border:1px solid var(--night-700);
+    font-size: 13px;
+    color: var(--mist-400);
+  }
+  .icon-btn:active{ transform: scale(0.96); }
+
+  .legend{
+    display:flex; flex-wrap:wrap; gap: 8px 14px;
+    background: var(--night-900);
+    border:1px solid var(--night-700);
+    border-radius: var(--radius-ctrl);
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    font-size: 11.5px;
+    color: var(--mist-400);
+  }
+  .legend span{ white-space:nowrap; }
+
+  .section-label{
+    font-family: var(--serif);
+    font-size: 14px;
+    color: var(--lantern-300);
+    letter-spacing: 0.5px;
+    margin: 18px 4px 8px;
+    display:flex; align-items:center; gap:6px;
+  }
+  .section-label:first-of-type{ margin-top:0; }
+
+  .char-card{
+    background: var(--night-800);
+    border:1px solid var(--night-700);
+    border-left: 4px solid var(--night-600);
+    border-radius: var(--radius-card);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    transition: border-color .2s, background .2s;
+  }
+  .char-card.alive{ border-left-color: var(--moss-400); }
+  .char-card.dead{ border-left-color: var(--blood-400); background: linear-gradient(180deg, rgba(193,84,74,0.06), rgba(0,0,0,0) 40%), var(--night-800); }
+  .char-card.dead .top .role-name{ text-decoration: line-through; text-decoration-color: var(--blood-400); opacity:0.75; }
+  .char-card.mayor{ box-shadow: 0 0 0 1px var(--lantern-400) inset; }
+
+  .char-card .top{
+    display:flex; align-items:center; gap:10px; margin-bottom:10px;
+  }
+  .char-card .top .icon{ font-size:22px; width:26px; text-align:center; flex-shrink:0; }
+  .char-card .top .role-name{ font-weight:700; font-size:14.5px; flex-shrink:0; }
+  .char-card .top input.name-input{
+    flex:1; min-width:0;
+    background: var(--night-900);
+    border:1px solid var(--night-700);
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 14.5px;
+    color: var(--parchment-100);
+  }
+  .char-card .top input.name-input::placeholder{ color: var(--mist-600); }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    display:flex; align-items:center; gap:6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--night-600);
+    background: var(--night-900);
+    color: var(--mist-400);
+    font-size: 12.5px;
+    font-weight:600;
+    flex-shrink:0;
+  }
+  .chip:active{ transform: scale(0.95); }
+  .chip .ic{ font-size:14px; }
+
+  .chip.life.used{ background: var(--moss-700); border-color: var(--moss-400); color: var(--moss-200); }
+  .chip.death.used{ background: var(--blood-700); border-color: var(--blood-400); color: var(--blood-200); }
+
+  .chip.status.is-alive{ background: var(--moss-700); border-color: var(--moss-400); color: var(--moss-200); }
+  .chip.status.is-dead{ background: var(--blood-700); border-color: var(--blood-400); color: var(--blood-200); }
+
+  .chip.mayor-chip.is-mayor{ background: var(--lantern-700); border-color: var(--lantern-400); color: var(--lantern-300); }
+
+  footer.note{
+    text-align:center;
+    color: var(--mist-600);
+    font-size: 11px;
+    margin-top: 22px;
+    padding: 0 20px;
+  }
+
+  .empty-msg{
+    text-align:center;
+    color: var(--mist-400);
+    font-size: 13.5px;
+    padding: 30px 10px;
+  }
+
+  [hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app-header">
+    <div class="moon">🌕</div>
+    <h1>Lobos de Castronegro</h1>
+    <p>PANEL DEL NARRADOR</p>
+  </header>
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <section id="setup-screen">
+
+    <div class="panel">
+      <h2>Jugadores</h2>
+      <p class="hint">¿Cuántas personas juegan esta partida?</p>
+      <div class="players-row">
+        <button class="stepper-btn" id="players-dec" aria-label="Menos jugadores">−</button>
+        <div class="players-count" id="players-count">8</div>
+        <button class="stepper-btn" id="players-inc" aria-label="Más jugadores">+</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Personajes en la partida</h2>
+      <p class="hint">Elige cuántos hay de cada uno. 0 significa que no se usa.</p>
+      <div class="role-grid" id="role-grid"></div>
+
+      <div class="tally">
+        <span id="tally-status" class="status">—</span>
+        <button class="fill-btn" id="fill-aldeanos" hidden>Rellenar con aldeanos</button>
+      </div>
+    </div>
+
+    <button class="primary-btn" id="start-btn" disabled>Comenzar partida 🌙</button>
+  </section>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <section id="game-screen" hidden>
+    <div class="game-header">
+      <div class="title">Partida en curso
+        <span class="sub" id="game-subtitle"></span>
+      </div>
+      <button class="icon-btn" id="new-game-btn">🔄 Nueva partida</button>
+    </div>
+
+    <div class="legend">
+      <span>🧪 poción de vida</span>
+      <span>☠️ poción de muerte</span>
+      <span>👑 alcalde</span>
+      <span>🟢/🔴 vivo o muerto</span>
+    </div>
+
+    <div id="cards-container"></div>
+
+    <footer class="note">Los cambios se guardan solos en este dispositivo.</footer>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ROLES = [
+    { id:"lobo", name:"Hombre Lobo", icon:"🐺", desc:"Elimina a un aldeano cada noche", team:"lobos" },
+    { id:"aldeano", name:"Aldeano", icon:"🧑‍🌾", desc:"Sin poderes especiales", team:"aldea" },
+    { id:"vidente", name:"Vidente", icon:"🔮", desc:"Descubre la identidad de un jugador cada noche", team:"aldea" },
+    { id:"bruja", name:"Bruja", icon:"🧙‍♀️", desc:"Una poción de vida y una de muerte", team:"aldea", potions:true },
+    { id:"cazador", name:"Cazador", icon:"🏹", desc:"Al morir, elimina a otro jugador", team:"aldea" },
+    { id:"cupido", name:"Cupido", icon:"💘", desc:"Une a dos enamorados la primera noche", team:"aldea" },
+    { id:"nina", name:"La Niña", icon:"👧", desc:"Puede espiar durante la noche de los lobos", team:"aldea" },
+    { id:"ladron", name:"El Ladrón", icon:"🦹", desc:"Intercambia su rol al inicio de la partida", team:"aldea" },
+    { id:"guardia", name:"Guardia", icon:"🛡️", desc:"Protege a un jugador cada noche", team:"aldea" },
+    { id:"nino_salvaje", name:"Niño Salvaje", icon:"🐾", desc:"Elige un modelo a seguir al inicio", team:"aldea" }
+  ];
+  var ROLE_MAP = {};
+  ROLES.forEach(function(r){ ROLE_MAP[r.id] = r; });
+
+  var STORAGE_KEY = "lobosCastronegroState_v1";
+
+  var state = loadState() || {
+    players: 8,
+    counts: { lobo: 2, aldeano: 6 },
+    started: false,
+    instances: []
+  };
+
+  function loadState(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch(e){ return null; }
+  }
+  function saveState(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+
+  function countOf(id){ return state.counts[id] || 0; }
+  function totalAssigned(){
+    var t = 0;
+    ROLES.forEach(function(r){ t += countOf(r.id); });
+    return t;
+  }
+
+  /* ---------- SETUP RENDER ---------- */
+  var playersCountEl = document.getElementById("players-count");
+  var roleGrid = document.getElementById("role-grid");
+  var tallyStatus = document.getElementById("tally-status");
+  var fillBtn = document.getElementById("fill-aldeanos");
+  var startBtn = document.getElementById("start-btn");
+
+  function renderRoleGrid(){
+    roleGrid.innerHTML = "";
+    ROLES.forEach(function(role){
+      var row = document.createElement("div");
+      row.className = "role-row" + (countOf(role.id) > 0 ? " active" : "");
+
+      var icon = document.createElement("div");
+      icon.className = "icon";
+      icon.textContent = role.icon;
+
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      meta.innerHTML = '<div class="name">' + role.name + '</div><div class="desc">' + role.desc + '</div>';
+
+      var stepper = document.createElement("div");
+      stepper.className = "mini-stepper";
+
+      var minus = document.createElement("button");
+      minus.className = "mini-btn";
+      minus.textContent = "−";
+      minus.setAttribute("aria-label", "Menos " + role.name);
+      minus.addEventListener("click", function(){
+        state.counts[role.id] = Math.max(0, countOf(role.id) - 1);
+        saveState();
+        renderRoleGrid();
+        renderTally();
+      });
+
+      var count = document.createElement("div");
+      count.className = "mini-count";
+      count.textContent = countOf(role.id);
+
+      var plus = document.createElement("button");
+      plus.className = "mini-btn";
+      plus.textContent = "+";
+      plus.setAttribute("aria-label", "Más " + role.name);
+      plus.addEventListener("click", function(){
+        state.counts[role.id] = Math.min(30, countOf(role.id) + 1);
+        saveState();
+        renderRoleGrid();
+        renderTally();
+      });
+
+      stepper.appendChild(minus);
+      stepper.appendChild(count);
+      stepper.appendChild(plus);
+
+      row.appendChild(icon);
+      row.appendChild(meta);
+      row.appendChild(stepper);
+      roleGrid.appendChild(row);
+    });
+  }
+
+  function renderTally(){
+    var assigned = totalAssigned();
+    var players = state.players;
+    if (assigned === players && players > 0) {
+      tallyStatus.className = "status ok";
+      tallyStatus.textContent = "✅ Asignados " + assigned + " de " + players + " — listo";
+      fillBtn.hidden = true;
+      startBtn.disabled = false;
+    } else if (assigned < players) {
+      tallyStatus.className = "status under";
+      tallyStatus.textContent = "Faltan " + (players - assigned) + " jugador(es) por asignar";
+      fillBtn.hidden = false;
+      startBtn.disabled = true;
+    } else {
+      tallyStatus.className = "status over";
+      tallyStatus.textContent = "Sobran " + (assigned - players) + " rol(es), ajusta las cantidades";
+      fillBtn.hidden = true;
+      startBtn.disabled = true;
+    }
+  }
+
+  document.getElementById("players-dec").addEventListener("click", function(){
+    state.players = Math.max(3, state.players - 1);
+    playersCountEl.textContent = state.players;
+    saveState();
+    renderTally();
+  });
+  document.getElementById("players-inc").addEventListener("click", function(){
+    state.players = Math.min(40, state.players + 1);
+    playersCountEl.textContent = state.players;
+    saveState();
+    renderTally();
+  });
+  fillBtn.addEventListener("click", function(){
+    var diff = state.players - totalAssigned();
+    if (diff > 0) {
+      state.counts.aldeano = countOf("aldeano") + diff;
+      saveState();
+      renderRoleGrid();
+      renderTally();
+    }
+  });
+
+  startBtn.addEventListener("click", function(){
+    var instances = [];
+    ROLES.forEach(function(role){
+      var n = countOf(role.id);
+      for (var i = 1; i <= n; i++) {
+        instances.push({
+          uid: role.id + "-" + i,
+          roleId: role.id,
+          label: n > 1 ? (role.name + " " + i) : role.name,
+          name: "",
+          alive: true,
+          isMayor: false,
+          potionLife: false,
+          potionDeath: false
+        });
+      }
+    });
+    state.instances = instances;
+    state.started = true;
+    saveState();
+    showGameScreen();
+  });
+
+  /* ---------- GAME RENDER ---------- */
+  var setupScreen = document.getElementById("setup-screen");
+  var gameScreen = document.getElementById("game-screen");
+  var cardsContainer = document.getElementById("cards-container");
+  var gameSubtitle = document.getElementById("game-subtitle");
+
+  function showSetupScreen(){
+    setupScreen.hidden = false;
+    gameScreen.hidden = true;
+    playersCountEl.textContent = state.players;
+    renderRoleGrid();
+    renderTally();
+  }
+
+  function showGameScreen(){
+    setupScreen.hidden = true;
+    gameScreen.hidden = false;
+    renderGame();
+  }
+
+  function findInstance(uid){
+    for (var i = 0; i < state.instances.length; i++) {
+      if (state.instances[i].uid === uid) return state.instances[i];
+    }
+    return null;
+  }
+
+  function renderGame(){
+    var alive = state.instances.filter(function(c){ return c.alive; }).length;
+    gameSubtitle.textContent = state.instances.length + " personajes · " + alive + " con vida";
+
+    cardsContainer.innerHTML = "";
+
+    var groups = [
+      { key:"lobos", label:"🐺 Lobos" },
+      { key:"aldea", label:"🏘️ Aldea" }
+    ];
+
+    groups.forEach(function(group){
+      var members = state.instances.filter(function(c){
+        return ROLE_MAP[c.roleId].team === group.key;
+      });
+      if (members.length === 0) return;
+
+      var label = document.createElement("div");
+      label.className = "section-label";
+      label.textContent = group.label;
+      cardsContainer.appendChild(label);
+
+      members.forEach(function(inst){
+        cardsContainer.appendChild(buildCard(inst));
+      });
+    });
+
+    if (state.instances.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty-msg";
+      empty.textContent = "No hay personajes asignados todavía.";
+      cardsContainer.appendChild(empty);
+    }
+  }
+
+  function buildCard(inst){
+    var role = ROLE_MAP[inst.roleId];
+    var card = document.createElement("div");
+    card.className = "char-card " + (inst.alive ? "alive" : "dead") + (inst.isMayor ? " mayor" : "");
+
+    var top = document.createElement("div");
+    top.className = "top";
+
+    var icon = document.createElement("div");
+    icon.className = "icon";
+    icon.textContent = role.icon;
+
+    var roleName = document.createElement("div");
+    roleName.className = "role-name";
+    roleName.textContent = inst.label;
+
+    var nameInput = document.createElement("input");
+    nameInput.className = "name-input";
+    nameInput.type = "text";
+    nameInput.placeholder = "Nombre del jugador";
+    nameInput.value = inst.name;
+    nameInput.autocomplete = "off";
+    nameInput.autocapitalize = "words";
+    nameInput.addEventListener("input", function(){
+      inst.name = nameInput.value;
+      saveState();
+    });
+
+    top.appendChild(icon);
+    top.appendChild(roleName);
+    top.appendChild(nameInput);
+
+    var chipRow = document.createElement("div");
+    chipRow.className = "chip-row";
+
+    if (role.potions) {
+      var lifeChip = document.createElement("button");
+      lifeChip.className = "chip life" + (inst.potionLife ? " used" : "");
+      lifeChip.innerHTML = '<span class="ic">🧪</span><span>Vida' + (inst.potionLife ? " usada" : "") + '</span>';
+      lifeChip.addEventListener("click", function(){
+        inst.potionLife = !inst.potionLife;
+        saveState();
+        renderGame();
+      });
+      chipRow.appendChild(lifeChip);
+
+      var deathChip = document.createElement("button");
+      deathChip.className = "chip death" + (inst.potionDeath ? " used" : "");
+      deathChip.innerHTML = '<span class="ic">☠️</span><span>Muerte' + (inst.potionDeath ? " usada" : "") + '</span>';
+      deathChip.addEventListener("click", function(){
+        inst.potionDeath = !inst.potionDeath;
+        saveState();
+        renderGame();
+      });
+      chipRow.appendChild(deathChip);
+    }
+
+    var statusChip = document.createElement("button");
+    statusChip.className = "chip status " + (inst.alive ? "is-alive" : "is-dead");
+    statusChip.innerHTML = inst.alive
+      ? '<span class="ic">🟢</span><span>Vivo</span>'
+      : '<span class="ic">🔴</span><span>Muerto</span>';
+    statusChip.addEventListener("click", function(){
+      inst.alive = !inst.alive;
+      if (!inst.alive && inst.isMayor) inst.isMayor = false;
+      saveState();
+      renderGame();
+    });
+    chipRow.appendChild(statusChip);
+
+    var mayorChip = document.createElement("button");
+    mayorChip.className = "chip mayor-chip" + (inst.isMayor ? " is-mayor" : "");
+    mayorChip.innerHTML = '<span class="ic">👑</span><span>Alcalde</span>';
+    mayorChip.addEventListener("click", function(){
+      var wasMayor = inst.isMayor;
+      state.instances.forEach(function(c){ c.isMayor = false; });
+      inst.isMayor = !wasMayor;
+      saveState();
+      renderGame();
+    });
+    chipRow.appendChild(mayorChip);
+
+    card.appendChild(top);
+    card.appendChild(chipRow);
+    return card;
+  }
+
+  document.getElementById("new-game-btn").addEventListener("click", function(){
+    if (window.confirm("¿Empezar una partida nueva? Se borrarán los nombres y el estado actual.")) {
+      state.started = false;
+      state.instances = [];
+      saveState();
+      showSetupScreen();
+    }
+  });
+
+  /* ---------- INIT ---------- */
+  if (state.started && state.instances.length > 0) {
+    showGameScreen();
+  } else {
+    showSetupScreen();
+  }
+
+})();
+</script>
+</body>
+</html>

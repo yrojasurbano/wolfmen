@@ -461,7 +461,12 @@
   function renderTally(){
     var assigned = totalAssigned();
     var players = state.players;
-    if (assigned === players && players > 0) {
+    if (assigned === players && players > 0 && countOf("lobo") === 0) {
+      tallyStatus.className = "status over";
+      tallyStatus.textContent = "⚠️ Agrega al menos 1 Hombre Lobo para comenzar";
+      fillBtn.hidden = true;
+      startBtn.disabled = true;
+    } else if (assigned === players && players > 0) {
       tallyStatus.className = "status ok";
       tallyStatus.textContent = "✅ Asignados " + assigned + " de " + players + " — listo";
       fillBtn.hidden = true;
